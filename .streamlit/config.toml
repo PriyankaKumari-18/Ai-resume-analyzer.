@@ -1,0 +1,30 @@
+
+# Both themes are defined separately so the System, Light and Dark menu
+# applies a coherent color palette to the entire app.
+[theme]
+font = "sans serif"
+baseRadius = "medium"
+buttonRadius = "medium"
+showSidebarBorder = true
+
+[theme.light]
+primaryColor = "#6951D8"
+backgroundColor = "#F6F7FC"
+secondaryBackgroundColor = "#EDF0FA"
+textColor = "#20243D"
+borderColor = "#D6DBEB"
+showWidgetBorder = true
+
+[theme.dark]
+primaryColor = "#A995FF"
+backgroundColor = "#10121D"
+secondaryBackgroundColor = "#1C2031"
+textColor = "#F0F1FA"
+borderColor = "#414760"
+showWidgetBorder = true
+
+[server]
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
