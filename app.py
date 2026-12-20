@@ -14,24 +14,18 @@ from report import generate_report
 
 BASE = Path(__file__).resolve().parent
 PURPLE = "#6951d8"
-INK = "#20243d"
 TEAL = "#0c927b"
 AMBER = "#bb721a"
-MUTED = "#64708a"
 
 st.set_page_config(page_title="AI Resume Analyzer", page_icon="📄", layout="wide")
 
 # Styling uses fixed values only. User-provided text is never inserted into CSS.
 st.markdown("""
 <style>
-.stApp { background: #f6f7fc; color: #20243d; }
-[data-testid="stHeader"] { background: rgba(246,247,252,.94); }
+/* Native Streamlit theme controls page, header, sidebar and widget colors. */
 [data-testid="stMainBlockContainer"], .block-container {
     max-width: 1320px; padding-top: 2.1rem; padding-bottom: 3rem;
 }
-[data-testid="stSidebar"] { background: #edf0fa; border-right: 1px solid #dfe3f2; }
-[data-testid="stSidebar"] .stMarkdown h2,
-[data-testid="stSidebar"] .stMarkdown h3 { color: #2e2852; }
 h1,h2,h3 { letter-spacing: -0.035em; }
 .hero {
     background: linear-gradient(115deg, #28204f 0%, #5036a1 59%, #765ce2 100%);
@@ -48,37 +42,31 @@ h1,h2,h3 { letter-spacing: -0.035em; }
     margin: 0 0 9px; font-weight: 750; line-height: 1.12; position: relative; z-index: 1; }
 .hero p { color: #eeeaff; font-size: 1.03rem; margin: 0; max-width: 660px;
     position: relative; z-index: 1; line-height: 1.55; }
-.brand { font-size: 1.13rem; font-weight: 800; color: #38276e; letter-spacing: -.03em;
+.brand { font-size: 1.13rem; font-weight: 800; color: inherit; letter-spacing: -.03em;
     padding: 10px 0 8px; }
 .brand-mark { display: inline-flex; align-items: center; justify-content: center;
     background: #6951d8; color: white; width: 31px; height: 31px;
     border-radius: 9px; margin-right: 8px; font-weight: 800; font-size: .95rem; }
-.stTabs [data-baseweb="tab-list"] { gap: 18px; border-bottom: 1px solid #e0e4f1; }
+.stTabs [data-baseweb="tab-list"] { gap: 18px; }
 .stTabs [data-baseweb="tab"] { font-weight: 650; padding: 10px 7px; }
-.stTabs [aria-selected="true"] { color: #6951d8; }
 [data-testid="stVerticalBlockBorderWrapper"] {
-    border-color: #e1e5f0; background: #fff; border-radius: 16px;
+    border-radius: 16px;
 }
 [data-testid="stFileUploaderDropzone"] {
-    background: #f4f2fd; border: 1px dashed #afa4e9; border-radius: 12px;
+    border: 1px dashed #967de0; border-radius: 12px;
 }
 [data-testid="stFileUploaderDropzone"] button { border-radius: 9px; }
 .stTextArea textarea, .stTextInput input { border-radius: 10px; }
 .stButton button, .stDownloadButton button { border-radius: 10px; font-weight: 650; min-height: 43px; }
-.stButton button[kind="primary"] {
-    background: linear-gradient(110deg,#6450d1,#805be5); color: #fff; border: none;
-    box-shadow: 0 4px 13px rgba(105,81,216,.22);
-}
-.stButton button[kind="primary"]:hover { filter: brightness(1.07); color: white; }
 .metric-card {
-    min-height: 112px; background: #fff; border: 1px solid #e1e5f0;
+    min-height: 112px; background: rgba(130,120,170,.055); border: 1px solid rgba(130,120,170,.32);
     border-left: 4px solid var(--accent); border-radius: 14px; padding: 15px 17px;
     margin-bottom: 3px; box-shadow: 0 2px 10px rgba(35,42,75,.035);
 }
-.metric-label { color: #57627b; font-size: 13px; font-weight: 600; }
-.metric-value { color: var(--accent); font-size: clamp(1.65rem,3vw,2.35rem);
+.metric-label { color: inherit; font-size: 13px; font-weight: 600; }
+.metric-value { color: inherit; color: color-mix(in srgb, currentColor 65%, var(--accent) 35%); font-size: clamp(1.65rem,3vw,2.35rem);
     font-weight: 760; letter-spacing: -.05em; line-height: 1.25; margin-top: 6px; }
-.metric-note { color: #68738b; font-size: 12px; line-height: 1.35; margin-top: 3px; }
+.metric-note { color: inherit; font-size: 12px; line-height: 1.35; margin-top: 3px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px 0 15px; }
 .chip { display: inline-block; border-radius: 9px; padding: 6px 11px;
     font-size: 13px; font-weight: 650; line-height: 1.3; }
@@ -86,16 +74,16 @@ h1,h2,h3 { letter-spacing: -0.035em; }
 .chip.gap { background: #fff0da; color: #93520d; border: 1px solid #f1d4a6; }
 .chip.other { background: #eeebfc; color: #5840b7; border: 1px solid #ddd6f9; }
 .check-row { display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 11px 0; border-bottom: 1px solid #edf0f6; }
+    gap: 10px; padding: 11px 0; border-bottom: 1px solid rgba(130,120,170,.30); }
 .check-row:last-child { border-bottom: 0; }
 .check-status { font-size: 12px; font-weight: 650; padding: 4px 9px; border-radius: 6px; }
 .check-yes { background: #e2f6ef; color: #086c59; }
 .check-no { background: #fff0da; color: #93520d; }
-.tip { padding: 13px 15px; background: #f7f5fd; border-left: 3px solid #8873e3;
-    color: #35304e; border-radius: 7px; margin: 8px 0; line-height: 1.55; font-size: .93rem; }
-.empty { background:#fff; border: 1px dashed #d7d9e9; border-radius: 16px;
-    text-align: center; padding: 35px 18px; color: #64708a; }
-.empty strong { color: #34314e; display: block; font-size: 1.15rem; margin-bottom: 5px; }
+.tip { padding: 13px 15px; background: rgba(136,115,227,.10); border-left: 3px solid #8873e3;
+    color: inherit; border-radius: 7px; margin: 8px 0; line-height: 1.55; font-size: .93rem; }
+.empty { background: rgba(130,120,170,.055); border: 1px dashed rgba(130,120,170,.5); border-radius: 16px;
+    text-align: center; padding: 35px 18px; color: inherit; }
+.empty strong { color: inherit; display: block; font-size: 1.15rem; margin-bottom: 5px; }
 @media (max-width: 640px) {
     .hero { padding: 24px 20px; }
     .metric-card { min-height: 95px; padding: 12px; }
@@ -131,8 +119,7 @@ def chart_style(fig, height=275):
     fig.update_layout(
         height=height, margin=dict(l=16, r=16, t=22, b=18),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Arial, sans-serif", color=INK, size=13),
-        hoverlabel=dict(bgcolor="#ffffff", font_color=INK),
+        font=dict(size=13),
     )
     return fig
 
@@ -141,16 +128,16 @@ def score_gauge(score):
     color = TEAL if score >= 70 else PURPLE if score >= 40 else AMBER
     fig = go.Figure(go.Indicator(
         mode="gauge+number", value=score,
-        number=dict(suffix="%", font=dict(size=42, color=color)),
+        number=dict(suffix="%", font=dict(size=42)),
         gauge=dict(
             axis=dict(range=[0, 100], tickvals=[0, 25, 50, 75, 100],
-                      tickfont=dict(size=11, color=MUTED), ticks=""),
+                      tickfont=dict(size=11), ticks=""),
             bar=dict(color=color, thickness=0.7),
-            bgcolor="#e9eaf4", borderwidth=0,
+            bgcolor="rgba(130,120,170,.14)", borderwidth=0,
             steps=[
-                dict(range=[0, 40], color="#f8e9d6"),
-                dict(range=[40, 70], color="#eeebfc"),
-                dict(range=[70, 100], color="#dcf2eb"),
+                dict(range=[0, 40], color="rgba(231,172,96,.26)"),
+                dict(range=[40, 70], color="rgba(145,121,228,.24)"),
+                dict(range=[70, 100], color="rgba(12,146,123,.22)"),
             ],
         ),
     ))
@@ -162,11 +149,11 @@ def skills_donut(result):
     fig = go.Figure(go.Pie(
         labels=["Matched", "Not detected"], values=[matched, missing],
         hole=.7, sort=False, direction="clockwise",
-        marker=dict(colors=[TEAL, "#e7ac60"], line=dict(color="#fff", width=3)),
+        marker=dict(colors=[TEAL, "#e7ac60"], line=dict(color="rgba(0,0,0,0)", width=0)),
         textinfo="none", hovertemplate="%{label}: %{value} (%{percent})<extra></extra>",
     ))
     fig.add_annotation(text=f"<b>{matched + missing}</b><br>job skills",
-                       x=.5, y=.5, showarrow=False, font=dict(size=16, color=INK))
+                       x=.5, y=.5, showarrow=False, font=dict(size=16))
     fig.update_layout(legend=dict(orientation="h", x=.5, xanchor="center",
                                   y=-.08, yanchor="top"))
     return chart_style(fig, 240)
@@ -181,7 +168,7 @@ def scoring_chart(result):
     fig = go.Figure(go.Bar(x=values, y=labels, orientation="h",
                            marker_color=colors, text=[f"{v:.1f}%" for v in values],
                            textposition="auto", hovertemplate="%{y}: %{x:.1f}%<extra></extra>"))
-    fig.update_xaxes(range=[0, 100], ticksuffix="%", gridcolor="#edf0f6", zeroline=False)
+    fig.update_xaxes(range=[0, 100], ticksuffix="%", zeroline=False)
     fig.update_yaxes(autorange="reversed")
     return chart_style(fig, 177)
 
@@ -287,14 +274,14 @@ with analysis_tab:
             with st.container(border=True):
                 st.markdown("#### Estimated match score")
                 st.plotly_chart(score_gauge(result["score"]), use_container_width=True,
-                                config={"displayModeBar": False}, key="score-gauge")
+                                theme="streamlit", config={"displayModeBar": False}, key="score-gauge")
                 st.caption("An explainable text and skill relevance estimate, not an official ATS result.")
         with b:
             with st.container(border=True):
                 st.markdown("#### Job skill coverage")
                 if result["job_skills"]:
                     st.plotly_chart(skills_donut(result), use_container_width=True,
-                                    config={"displayModeBar": False}, key="skill-donut")
+                                    theme="streamlit", config={"displayModeBar": False}, key="skill-donut")
                     st.caption(f"{result['skill_coverage']:.1f}% of recognized job skills detected in the resume.")
                 else:
                     st.info("No known job skills were recognized. The estimate uses text similarity alone.")
@@ -302,7 +289,7 @@ with analysis_tab:
         with st.container(border=True):
             st.markdown("#### Score breakdown")
             st.plotly_chart(scoring_chart(result), use_container_width=True,
-                            config={"displayModeBar": False}, key="score-breakdown")
+                            theme="streamlit", config={"displayModeBar": False}, key="score-breakdown")
 
         skills_tab, checklist_tab, recommendations_tab = st.tabs(
             ["Skill insights", "Resume checklist", "Recommendations"])
@@ -381,10 +368,10 @@ with history_tab:
                                            marker=dict(size=8, color=TEAL),
                                            fill="tozeroy", fillcolor="rgba(105,81,216,.08)",
                                            hovertemplate="Analysis %{x}: %{y:.1f}%<extra></extra>"))
-                fig.update_yaxes(range=[0, 100], ticksuffix="%", gridcolor="#edf0f6")
+                fig.update_yaxes(range=[0, 100], ticksuffix="%")
                 fig.update_xaxes(title="Saved analysis", dtick=max(1, len(trend)//8), showgrid=False)
                 st.plotly_chart(chart_style(fig, 300), use_container_width=True,
-                                config={"displayModeBar": False}, key="history-chart")
+                                theme="streamlit", config={"displayModeBar": False}, key="history-chart")
             st.dataframe(df.drop(columns=["id"]), hide_index=True, use_container_width=True)
             st.download_button("Download history CSV", df.to_csv(index=False), file_name="analysis_history.csv",
                                mime="text/csv")
