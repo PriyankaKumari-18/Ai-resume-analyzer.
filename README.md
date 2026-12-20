@@ -1,4 +1,4 @@
-# AI Resume Analyzer
+[# AI Resume Analyzer](https://ai-resume-analyzer-bszdipqghrumvahde9t5yr.streamlit.app/)
 
 A local, explainable resume-to-job matching application for a student portfolio. It uses natural language processing, TF-IDF, cosine similarity, configurable skill matching, Streamlit and SQLite. No API key, cloud AI, or trained model download is required.
 
